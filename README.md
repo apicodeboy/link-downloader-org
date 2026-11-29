@@ -33,10 +33,15 @@ private instead.
 
 ## What you get
 
-* **Dashboard.** Paste a link, click **Analyze Video**, and see the thumbnail, title,
-  duration, creator and original caption, plus a **Copy Caption** button. Pick a
-  resolution and click **Download MP4**. Status updates live: Queued → Analyzing →
-  Downloading → Processing → Completed (or Failed, with a plain-English reason).
+* **Dashboard.** Paste one link or a whole list (up to 25, from any mix of supported
+  sites, one per line or inside other text), pick a quality (best, or up to
+  1080p/720p/480p) and click **Download**. Each link is analyzed and downloaded in turn,
+  as many at once as the visitor's job limit allows, and the rest wait their turn. Each
+  row shows the thumbnail, title, platform, live status (Queued → Analyzing →
+  Downloading → Processing → Completed, or Failed with a plain-English reason) and a
+  **Save MP4** button, and **Save all** saves every finished file. **Caption & options**
+  opens the full view: creator, original caption with **Copy Caption**, another
+  resolution, and **Edit video**.
 * **History.** Every download and export is listed, with preview, download, process,
   publish and delete buttons. Files are deleted from the server after 60 minutes by
   default. The history entry stays.

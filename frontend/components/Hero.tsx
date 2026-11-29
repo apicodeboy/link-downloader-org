@@ -60,7 +60,7 @@ export function Hero({ brand, onPickBrand, children, headline }: {
       ))}
 
       <div className="relative z-10 mt-[30%] flex w-full max-w-md flex-col items-center px-4 sm:mt-[13%] lg:mt-[9%]">
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-fg/70">Paste a link from</p>
+        <p className="text-xs font-medium uppercase tracking-[0.2em] text-fg/70">Paste links from</p>
         <p key={brand} className="word-in font-display mb-5 mt-1 text-5xl text-cream drop-shadow-[0_6px_24px_rgba(0,0,0,.35)] sm:text-6xl">
           {BRAND_LABEL[brand]}
         </p>

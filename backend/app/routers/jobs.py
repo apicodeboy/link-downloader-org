@@ -45,14 +45,35 @@ def list_jobs(user: User = Depends(current_user), db: Session = Depends(get_db),
     return {"items": [job_out(j) for j in jobs]}
 
 
-@router.get("/{job_id}")
-def get_job(job_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    job = _own(db, user, job_id)
+def _status_out(db: Session, user: User, job: MediaJob) -> dict:
     out = personalize(job_out(job), limits_for(user.role))
     out["queue_position"] = _queue_position(db, job)
     if user.role == "admin" and job.error_detail:
         out["error_detail"] = job.error_detail
     return out
+
+
+MAX_STATUS_IDS = 50
+
+
+@router.get("/status")
+def jobs_status(ids: list[str] = Query(..., min_length=1), user: User = Depends(current_user),
+                db: Session = Depends(get_db)):
+    """Several jobs in one request, so a page following a batch of links polls once, not once per link.
+
+    Jobs that don't exist or belong to someone else are left out rather than reported.
+    """
+    wanted = list(dict.fromkeys(i for i in ids if i))
+    if len(wanted) > MAX_STATUS_IDS:
+        raise api_error(400, "too_many_ids", f"Ask for at most {MAX_STATUS_IDS} jobs at a time.")
+    jobs = db.scalars(select(MediaJob).where(MediaJob.id.in_(wanted), MediaJob.user_id == user.id)).all()
+    by_id = {j.id: j for j in jobs}
+    return {"items": [_status_out(db, user, by_id[i]) for i in wanted if i in by_id]}
+
+
+@router.get("/{job_id}")
+def get_job(job_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    return _status_out(db, user, _own(db, user, job_id))
 
 
 @router.post("/{job_id}/cancel")

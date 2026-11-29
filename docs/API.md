@@ -31,6 +31,7 @@ disabled in production.
 | POST | `/api/media/analyze` | `{"url": "https://x.com/…"}` | 202 job (`kind: "analyze"`). It may already be `completed`, with `result.cached: true`, if someone fetched the same video recently. 400 with a reason if the URL is rejected. 429 `too_many_jobs` (per visitor) or `server_busy` (server-wide). 503 queue down. |
 | POST | `/api/media/download` | `{"analysis_job_id", "format_id"}` | 202 job (`kind: "download"`). `format_id` must be one the analysis returned, or `"best"`. 507 if storage is full. |
 | GET | `/api/jobs/{id}` | | Job status (see below), including `queue_position` while queued. |
+| GET | `/api/jobs/status?ids=a&ids=b` | | The same status for up to 50 jobs in one request (`{"items": [...]}`, in the order asked). Jobs that don't exist or aren't yours are left out. The dashboard polls this for a batch of links, so a long list doesn't use up the rate limit. |
 | POST | `/api/jobs/{id}/cancel` | | Cancels a queued job, or stops a download in progress. 409 for other steps. |
 | GET | `/api/jobs?status=active\|completed\|failed&limit=50` | | Recent jobs. |
 | GET | `/api/media/{id}` | | File details, generated `children` (thumbnails), and `source` (original caption, hashtags, creator). |

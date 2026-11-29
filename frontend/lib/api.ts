@@ -1,7 +1,8 @@
 import type { ApiErrorBody } from "./types";
 
 export class ApiError extends Error {
-  constructor(public status: number, public code: string, message: string) {
+  /** retryAfter: seconds from the server's Retry-After header (rate limits), if it sent one. */
+  constructor(public status: number, public code: string, message: string, public retryAfter: number | null = null) {
     super(message);
   }
 }
@@ -55,12 +56,13 @@ export async function api<T>(path: string, opts: Options = {}): Promise<T> {
   const data = type.includes("application/json") ? await res.json().catch(() => null) : null;
   if (!res.ok) {
     const detail = (data?.detail ?? null) as ApiErrorBody | string | null;
-    if (detail && typeof detail === "object") throw new ApiError(res.status, detail.code, detail.message);
+    const retryAfter = Number(res.headers.get("Retry-After")) || null;
+    if (detail && typeof detail === "object") throw new ApiError(res.status, detail.code, detail.message, retryAfter);
     const fallback =
       res.status === 413 ? "The upload is too large." :
       res.status === 502 || res.status === 504 ? "The server isn't responding. Try again shortly." :
       `Request failed (HTTP ${res.status}).`;
-    throw new ApiError(res.status, "http_" + res.status, typeof detail === "string" ? detail : fallback);
+    throw new ApiError(res.status, "http_" + res.status, typeof detail === "string" ? detail : fallback, retryAfter);
   }
   return data as T;
 }

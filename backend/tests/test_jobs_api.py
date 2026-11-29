@@ -99,3 +99,33 @@ def test_job_list_filters(client):
     assert len(client.get("/api/jobs?status=active").json()["items"]) == 1
     assert client.get("/api/jobs?status=completed").json()["items"] == []
     assert client.get("/api/jobs?status=bogus").status_code == 400
+
+
+def test_status_returns_several_jobs_in_one_request(client, admin):
+    first = client.post("/api/media/analyze", json={"url": "https://x.com/a/status/1"}).json()["id"]
+    second = _completed_analysis(admin)
+    r = client.get(f"/api/jobs/status?ids={first}&ids={second}&ids={first}")
+    assert r.status_code == 200, r.text
+    items = r.json()["items"]
+    assert [j["id"] for j in items] == [first, second]  # asked-for order, duplicates dropped
+    assert items[0]["status"] == "queued" and items[0]["queue_position"] == 1
+    assert items[1]["status"] == "completed" and items[1]["result"]["formats"]
+
+
+def test_status_leaves_out_other_users_and_unknown_jobs(client, admin):
+    with session_scope() as db:
+        other = User(username="other", password_hash=hash_password("Another-Password-1"), role="admin")
+        db.add(other)
+        db.flush()
+        other_id = other.id
+    mine = _completed_analysis(admin)
+    theirs = _completed_analysis(other_id)
+    items = client.get(f"/api/jobs/status?ids={mine}&ids={theirs}&ids=nope").json()["items"]
+    assert [j["id"] for j in items] == [mine]
+
+
+def test_status_limits_how_many_ids(client):
+    assert client.get("/api/jobs/status").status_code == 422
+    many = "&".join(f"ids=j{i}" for i in range(51))
+    r = client.get(f"/api/jobs/status?{many}")
+    assert r.status_code == 400 and r.json()["detail"]["code"] == "too_many_ids"

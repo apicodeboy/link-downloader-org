@@ -42,7 +42,9 @@
    with FFmpeg, while a hook enforces the size cap on the bytes received.
 6. `processing`. FFmpeg remuxes to MP4 (`+faststart`) or re-encodes if the codecs don't
    fit MP4. A `MediaFile` row records the path and `expires_at = now + RETENTION_MINUTES`.
-7. The UI polls `GET /api/jobs/{id}`, shows the preview, and links to
+7. The UI polls `GET /api/jobs/status?ids=…` (every running link in one request; a pasted
+   list is queued in the browser and started only as fast as the visitor's
+   `max_pending_jobs` allows, see `frontend/lib/useBatch.ts`), shows the preview, and links to
    `GET /api/media/{id}/file`, which only serves the file to the identity that created it, and supports seeking.
 8. The cleanup timer deletes the file after the retention period. The history row stays.
 
