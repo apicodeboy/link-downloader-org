@@ -9,7 +9,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_SUPPORTED_DOMAINS = [
@@ -122,6 +122,10 @@ class Settings(BaseSettings):
     # Serve files through Nginx X-Accel-Redirect instead of streaming through Python.
     use_x_accel_redirect: bool = False
     x_accel_prefix: str = "/_protected_media"
+
+    # Optional, private MCP bridge handoff. Disabled unless configured.
+    mcp_handoff_key: SecretStr = SecretStr("")
+    mcp_handoff_origin: str = ""
 
     # Publishing (see docs/METRICOOL.md)
     publishing_provider: str = "none"  # "none" | "metricool"

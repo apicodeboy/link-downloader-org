@@ -12,6 +12,7 @@ ORIGIN = {"Origin": "https://testserver"}
 # Every endpoint except /api/health and /api/auth/login must require a session.
 PROTECTED = [
     ("get", "/api/auth/me"), ("post", "/api/auth/logout"),
+    ("post", "/api/mcp-handoff/abc"),
     ("post", "/api/media/analyze"), ("post", "/api/media/download"), ("get", "/api/media/history"),
     ("get", "/api/media/abc"), ("get", "/api/media/abc/file"), ("delete", "/api/media/abc"),
     ("post", "/api/media/abc/process"), ("get", "/api/jobs"), ("get", "/api/jobs/abc"), ("post", "/api/jobs/abc/cancel"),
@@ -34,12 +35,16 @@ def test_endpoints_require_login(anon_client, method, path):
 def test_every_route_is_covered_by_auth_test(app):
     public = {("get", "/api/health"), ("post", "/api/auth/login"), ("get", "/api/site")}
     covered = {(m, p.replace("abc", "{file_id}").replace("/1", "/{id}")) for m, p in PROTECTED}
+    # These endpoints use a short-lived file-scoped HMAC capability instead of a browser
+    # session. Authorization and negative cases are exercised in test_mcp_handoff.py.
+    capability_protected = {(m, "/api/mcp-handoff/{file_id}/{expires}/{signature}")
+                            for m in ("get", "head")}
     for path, ops in app.openapi()["paths"].items():
         for method in ops:
             norm = path.replace("{job_id}", "{id}").replace("{preset_id}", "{id}")
             norm = norm.replace("/api/jobs/{id}", "/api/jobs/{file_id}")
             key = (method, norm)
-            assert key in public or key in covered, f"untested route {method.upper()} {path}"
+            assert key in public or key in covered or key in capability_protected, f"untested route {method.upper()} {path}"
 
 
 def test_health_is_public_and_minimal(anon_client):
