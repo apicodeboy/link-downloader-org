@@ -76,7 +76,8 @@ def issue(file_id: str, request: Request, user: User = Depends(current_user),
             "filename": mf.filename, "has_audio": True}
 
 
-@router.api_route("/{file_id}/{expires}/{signature}", methods=["GET", "HEAD"])
+@router.get("/{file_id}/{expires}/{signature}")
+@router.head("/{file_id}/{expires}/{signature}")
 def deliver(file_id: str, expires: int, signature: str, db: Session = Depends(get_db)):
     key, _origin = _enabled()
     now = int(time.time())

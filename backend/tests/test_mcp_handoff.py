@@ -49,8 +49,19 @@ def test_handoff_is_opt_in_and_preserves_ownership(app, settings):
     received = anon.get(url)
     assert received.status_code == 200
     assert received.content == b"fake mp4 bytes"
+    head = anon.head(url)
+    assert head.status_code == 200 and not head.content
+    assert head.headers["content-length"] == "14"
+    part = anon.get(url, headers={"Range": "bytes=0-3"})
+    assert part.status_code == 206 and part.content == b"fake"
     assert received.headers["cache-control"] == "private, no-store"
-    assert anon.get(url[:-1] + ("0" if url[-1] != "0" else "1")).status_code == 404
+    tampered = url[:-1] + ("0" if url[-1] != "0" else "1")
+    for method in ("get", "head"):
+        assert getattr(anon, method)(tampered).status_code == 404
+    assert anon.post(path, headers=auth).status_code == 401
+    del a.headers["X-CSRF-Token"]
+    assert a.post(path, headers=auth).status_code == 403
+    a.headers["X-CSRF-Token"] = a.get("/api/auth/me").json()["csrf_token"]
     import time
     expired = int(time.time()) - 1
     assert anon.get(f"{path}/{expired}/{_sign(key.encode(), fid, expired)}").status_code == 404
