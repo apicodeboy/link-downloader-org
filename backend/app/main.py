@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from .config import Settings, get_settings
 from .db import init_engine
 from .jobs.queue import JobQueue, RQJobQueue
-from .routers import assets, auth, health, jobs, media, publishing
+from .routers import assets, auth, health, jobs, mcp_handoff, media, publishing
 from .security.ratelimit import RateLimiter
 
 log = logging.getLogger(__name__)
@@ -58,6 +58,6 @@ def create_app(settings: Settings | None = None, queue: JobQueue | None = None,
         return JSONResponse(status_code=422, content={"detail": {
             "code": "invalid_request", "message": f"{field}: {first.get('msg', 'invalid value')}"}})
 
-    for r in (health.router, auth.router, media.router, jobs.router, assets.router, publishing.router):
+    for r in (health.router, auth.router, media.router, jobs.router, assets.router, publishing.router, mcp_handoff.router):
         app.include_router(r)
     return app
