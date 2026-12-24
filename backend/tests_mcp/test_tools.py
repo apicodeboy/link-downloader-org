@@ -331,6 +331,26 @@ def test_logs_hold_no_secrets(world, caplog):
     run(go())
 
 
+def test_expired_downloader_session_is_replaced_quietly(world):
+    """The website's guest sessions end after 30 days. The connection to Claude must not."""
+    from app.db import session_scope
+    from app.models import UserSession
+
+    async def go():
+        async with world() as app:
+            await app.connect()
+            first = await app.call("analyze_video", url=POST, authorized=True)
+            session = next((app.service.config.state_dir / "sessions").iterdir())
+            before = session.read_text()
+            with session_scope() as db:
+                db.query(UserSession).delete()
+            assert (await app.call("analyze_video", url=POST, authorized=True))["status"] == "completed"
+            assert session.read_text() != before
+            with pytest.raises(ToolFailed, match="not_found"):  # a new identity can't reach the old one's jobs
+                await app.call("job_status", job_id=first["job_id"])
+    run(go())
+
+
 def test_backend_down_is_a_clean_error(world, monkeypatch):
     async def go():
         async with world() as app:
