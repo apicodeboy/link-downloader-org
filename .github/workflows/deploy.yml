@@ -55,6 +55,8 @@ jobs:
         env:
           # Optional repository variable (Settings > Secrets and variables > Actions > Variables).
           NEXT_PUBLIC_SITE_NAME: ${{ vars.SITE_NAME }}
+          # Set the repository variable MCP_CONNECT_PAGE to "true" to publish /connect.
+          NEXT_PUBLIC_MCP_CONNECT: ${{ vars.MCP_CONNECT_PAGE }}
         run: scripts/build-release.sh "$(git rev-parse --short HEAD)"
       - name: Upload and activate
         if: steps.check.outputs.ready == 'true'

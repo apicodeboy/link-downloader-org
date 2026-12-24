@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSiteInfo } from "@/lib/site";
+import { CONNECT_PAGE, useSiteInfo } from "@/lib/site";
 
 /** Sits on the olive frame, below the card. */
 export function SiteFooter({ note }: { note?: string }) {
@@ -15,6 +15,7 @@ export function SiteFooter({ note }: { note?: string }) {
       <nav className="flex shrink-0 flex-wrap gap-x-4 gap-y-1 font-medium" aria-label="Site">
         <Link href="/terms" className="hover:text-frame-ink">Terms</Link>
         <Link href="/privacy" className="hover:text-frame-ink">Privacy</Link>
+        {CONNECT_PAGE && <Link href="/connect" className="hover:text-frame-ink">Connect an AI app</Link>}
         {site?.contact_email && (
           <a href={`mailto:${site.contact_email}`} className="hover:text-frame-ink">Contact</a>
         )}
