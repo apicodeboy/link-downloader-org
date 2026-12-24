@@ -19,6 +19,12 @@ publishing job. You then approve your own draft. Nothing is ever posted automati
 The publish package is the recommended path for now. Download it and upload it in
 Metricool's planner by hand.
 
+## With an AI app instead
+
+If Claude has both the [LinkDownloader MCP server](REMOTE_MCP.md) and Metricool's own connector, it can
+hand a downloaded MP4 to Metricool through a 10-minute file link. That needs none of the settings
+below, and nothing is scheduled unless you ask Claude to.
+
 ## What has been verified in Metricool's official documentation
 
 Source: [Basic guide for API integration](https://help.metricool.com/basic-guide-for-api-integration-r97af).

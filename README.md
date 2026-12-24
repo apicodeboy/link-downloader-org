@@ -57,6 +57,9 @@ private instead.
 * **Terms**, **Privacy** and FAQ pages that pull the real limits and your contact address.
 * Dark mode.
 
+* **Use it from Claude or ChatGPT** (off until you activate it). A remote MCP server with its own sign-in lets
+  AI apps download videos for you, from a phone too. See [docs/REMOTE_MCP.md](docs/REMOTE_MCP.md).
+
 ## How it fits together
 
 | Part | What it does |

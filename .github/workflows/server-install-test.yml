@@ -5,10 +5,10 @@ name: Server install test
 on:
   workflow_dispatch:
   pull_request:
-    paths: ["scripts/**", "deploy/**", ".github/workflows/server-install-test.yml"]
+    paths: ["scripts/**", "deploy/**", "backend/mcp_bridge/**", ".github/workflows/server-install-test.yml"]
   push:
     branches: [main]
-    paths: ["scripts/**", "deploy/**", ".github/workflows/server-install-test.yml"]
+    paths: ["scripts/**", "deploy/**", "backend/mcp_bridge/**", ".github/workflows/server-install-test.yml"]
 
 permissions:
   contents: read
@@ -53,6 +53,13 @@ jobs:
       - name: Owner worker and general workers are running
         run: |
           systemctl is-active video-downloader-worker@owner video-downloader-worker@1
+      - name: Remote MCP - install, sign in, use and remove it (real systemd, Nginx and HTTPS)
+        run: bash scripts/ci/check-remote-mcp.sh videos.example.test
+      - name: Remote MCP - a real download from the internet (information only)
+        # Platforms often refuse GitHub's addresses, so this can't fail the build. The sample is
+        # Blender's Big Buck Bunny, Creative Commons Attribution.
+        continue-on-error: true
+        run: bash scripts/ci/check-remote-mcp.sh videos.example.test 'https://www.youtube.com/watch?v=YE7VzlLtp-4'
       - name: Deploy r2, then roll back to r1
         run: |
           sudo -u videodl-deploy sudo -n /usr/local/sbin/video-downloader-deploy /home/videodl-deploy/incoming/video-downloader-r2.tar.gz
@@ -67,5 +74,5 @@ jobs:
       - name: Logs on failure
         if: failure()
         run: |
-          sudo journalctl -u 'video-downloader-*' -n 200 --no-pager || true
+          sudo journalctl -u 'video-downloader-*' -u linkdownloader-mcp -n 200 --no-pager || true
           sudo nginx -T | tail -60 || true
