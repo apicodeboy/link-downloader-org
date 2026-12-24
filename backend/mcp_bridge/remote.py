@@ -199,8 +199,8 @@ def main() -> None:
     import uvicorn
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    # These log request addresses, which can contain job and file IDs.
-    for noisy in ("httpx", "httpcore", "mcp.server.streamable_http", "mcp.server.lowlevel"):
+    # These log request addresses or messages, which can contain IDs and parts of links.
+    for noisy in ("httpx", "httpcore", "mcp.server.streamable_http", "mcp.server.lowlevel", "mcp.server.mcpserver"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
     config = Config.from_env()
     log.info("starting version=%s url=%s/mcp handoff=%s", __version__, config.public_url, bool(config.handoff_key))

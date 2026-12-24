@@ -353,7 +353,7 @@ def routes(provider: Provider) -> list[Route]:
         csrf = digest(f"csrf:{request_id}")
         ip = client_ip(request)
 
-        def show(error: str = "", status: int = 200) -> Response:
+        def show(error: str = "", status: int = 200, username: str = "") -> Response:
             e = html.escape
             note = f'<p class="bad" role="alert">{e(error)}</p>' if error else ""
             page = _page("Connect to LinkDownloader", f'''<h1>Connect {e(name)} to LinkDownloader?</h1>
@@ -363,7 +363,7 @@ def routes(provider: Provider) -> list[Route]:
 <p class="dim">You will return to <strong>{e(host)}</strong>. Only continue if you just started this from that app.</p>{note}
 <form method="post" action="{PREFIX}/signin"><input type="hidden" name="request" value="{e(request_id)}">
 <input type="hidden" name="csrf" value="{csrf}">
-<label for="u">Account name</label><input id="u" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64">
+<label for="u">Account name</label><input id="u" name="username" value="{e(username)}" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64">
 <label for="p">Passphrase</label><input id="p" name="passphrase" type="password" autocomplete="current-password" maxlength="256">
 <button class="go" name="action" value="approve">Sign in and connect</button>
 <button name="action" value="deny" formnovalidate>Cancel</button></form>''', status, f"{target.scheme}://{target.netloc}")
@@ -393,12 +393,12 @@ def routes(provider: Provider) -> list[Route]:
         keys = [(f"signin-ip:{ip}", 10, 900), (f"signin-user:{username}:{ip}", 5, 900), (f"signin-user:{username}", 40, 3600)]
         if any(store.hit(k, limit, window) for k, limit, window in keys):
             log.warning("sign-in throttled ip=%s", ip)
-            return show("Too many attempts. Wait 15 minutes, then try again.", 429)
+            return show("Too many attempts. Wait 15 minutes, then try again.", 429, username)
         async with slots:
             account = await asyncio.to_thread(store.verify_login, username, str(form.get("passphrase") or ""))
         if account is None:
             log.warning("sign-in failed ip=%s", ip)
-            return show("That account name and passphrase don't match.", 401)
+            return show("That account name and passphrase don't match.", 401, username)
         for key, _limit, _window in keys:
             store.forgive(key)
         if not store.finish_pending(request_id):

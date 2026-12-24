@@ -4,6 +4,7 @@ The remote server that Claude and ChatGPT connect to over HTTPS is `mcp_bridge.r
 """
 from __future__ import annotations
 
+import logging
 import os
 from pathlib import Path
 
@@ -13,6 +14,7 @@ from . import __version__
 from .client import Backend
 from .tools import INSTRUCTIONS, Caller, register
 
+logging.getLogger("httpx").setLevel(logging.WARNING)  # it logs request addresses, which contain job and file IDs
 mcp = MCPServer("LinkDownloader Private Bridge", version=__version__, instructions=INSTRUCTIONS)
 _backend = Backend(os.environ.get("LINKDOWNLOADER_LOOPBACK", "http://127.0.0.1:8010"),
                    Path(os.environ.get("LINKDOWNLOADER_SESSION_FILE", "/var/lib/linkdownloader-mcp/session")),

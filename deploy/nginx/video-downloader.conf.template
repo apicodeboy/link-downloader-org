@@ -61,16 +61,6 @@ server {
         proxy_request_buffering on;
     }
 
-    # Short-lived bearer URLs must not appear in the Nginx access log.
-    location ^~ /api/mcp-handoff/ {
-        access_log off;
-        limit_req zone=vdl_api burst=40 nodelay;
-        limit_req_status 429;
-        proxy_pass http://vdl_api;
-        proxy_read_timeout 300s;
-        proxy_buffering off;
-    }
-
     # Finished videos are sent by Nginx itself after the API has checked who is asking
     # (X-Accel-Redirect). "internal" means browsers can never request these paths directly.
     location /_protected_media/ {
