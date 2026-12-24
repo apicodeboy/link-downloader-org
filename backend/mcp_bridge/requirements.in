@@ -1,0 +1,4 @@
+# Install in a separate environment from the production downloader.
+mcp>=2.4,<3
+httpx>=0.28,<1
+uvicorn>=0.40,<1
