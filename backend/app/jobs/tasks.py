@@ -77,7 +77,8 @@ def run_job(job_id: str) -> None:
             log.info("job %s already %s; skipping", job_id, job.status)
             return
         kind = job.kind
-    handler = {JobKind.ANALYZE: _analyze, JobKind.DOWNLOAD: _download, JobKind.PROCESS: _process}.get(kind)
+    handler = {JobKind.ANALYZE: _analyze, JobKind.DOWNLOAD: _download, JobKind.PROCESS: _process,
+               JobKind.AUDIO: _audio}.get(kind)
     workdir = get_settings().work_dir / job_id
     try:
         if handler is None:
@@ -316,6 +317,41 @@ def _process(job_id: str, workdir: Path) -> None:
         job.stage = "Completed"
         job.finished_at = utcnow()
         job.result = result
+
+
+# ------------------------------------------------------------------ audio only
+def _audio(job_id: str, workdir: Path) -> None:
+    """Copy the audio track of an already downloaded video into an M4A file."""
+    s = get_settings()
+    with session_scope() as db:
+        job = db.get(MediaJob, job_id)
+        retention = (job.options or {}).get("retention_minutes")
+        user_id = job.user_id
+        src_file = db.get(MediaFile, job.input_file_id)
+        if src_file is None or not src_file.available or src_file.user_id != user_id:
+            raise MediaError("file_missing", "The source video has expired or was deleted. Download it again.")
+        src = resolve_stored(s.media_dir, src_file.path)
+        src_id, src_name = src_file.id, Path(src_file.filename).stem
+
+    check_disk_capacity(s)
+    _update(job_id, status=JobStatus.PROCESSING, started_at=utcnow(), stage="Extracting audio", progress=0.2)
+    out_dir = s.media_dir / job_id
+    out_dir.mkdir(parents=True, exist_ok=True)
+    dst = out_dir / "audio.m4a"
+    codec, duration = FFmpeg(s).extract_audio(src, dst, timeout=s.process_timeout_seconds)
+    with session_scope() as db:
+        mf = MediaFile(
+            user_id=user_id, job_id=job_id, parent_file_id=src_id, kind=FileKind.AUDIO, path=f"{job_id}/audio.m4a",
+            filename=f"{src_name}.m4a", mime_type="audio/mp4", size_bytes=dst.stat().st_size, duration=duration,
+            acodec=codec, expires_at=_expiry(retention),
+        )
+        db.add(mf)
+        db.flush()
+        job = db.get(MediaJob, job_id)
+        job.status, job.progress, job.stage, job.finished_at = JobStatus.COMPLETED, 1.0, "Completed", utcnow()
+        job.result = {"media_file_id": mf.id, "filename": mf.filename, "size_bytes": mf.size_bytes,
+                      "duration": duration, "acodec": codec, "has_audio": True,
+                      "expires_at": mf.expires_at.isoformat()}
 
 
 def _describe(opts: dict) -> str:

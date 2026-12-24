@@ -12,7 +12,7 @@ ORIGIN = {"Origin": "https://testserver"}
 # Every endpoint except /api/health and /api/auth/login must require a session.
 PROTECTED = [
     ("get", "/api/auth/me"), ("post", "/api/auth/logout"),
-    ("post", "/api/mcp-handoff/abc"),
+    ("post", "/api/mcp-handoff/abc"), ("post", "/api/mcp-handoff/abc/audio"), ("get", "/api/mcp-handoff/status"),
     ("post", "/api/media/analyze"), ("post", "/api/media/download"), ("get", "/api/media/history"),
     ("get", "/api/media/abc"), ("get", "/api/media/abc/file"), ("delete", "/api/media/abc"),
     ("post", "/api/media/abc/process"), ("get", "/api/jobs"), ("get", "/api/jobs/abc"), ("post", "/api/jobs/abc/cancel"),

@@ -13,7 +13,7 @@ from .errors import MediaError
 MIME_BY_EXT = {
     ".mp4": "video/mp4", ".m4v": "video/mp4", ".webm": "video/webm", ".mkv": "video/x-matroska",
     ".mov": "video/quicktime", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
-    ".webp": "image/webp",
+    ".webp": "image/webp", ".m4a": "audio/mp4",
 }
 
 

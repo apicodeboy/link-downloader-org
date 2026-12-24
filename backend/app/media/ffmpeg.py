@@ -153,6 +153,29 @@ class FFmpeg:
             return ["-c:a", "copy"]
         return ["-c:a", "aac", "-b:a", "192k"]
 
+    # ---------------------------------------------------------------- audio only
+    def extract_audio(self, src: Path, dst: Path, timeout: int) -> tuple[str, float | None]:
+        """Write the original audio track to an M4A. AAC is copied bit for bit; other codecs
+        are converted to AAC. Returns (codec, duration)."""
+        info = self.probe(src)
+        if info.acodec is None:
+            raise MediaError("no_audio", "This video has no audio track.")
+        _run([self.ffmpeg, "-hide_banner", "-nostdin", "-y", "-i", str(src), "-vn", "-map", "0:a:0",
+              *self._audio_args(info), "-movflags", "+faststart", "-f", "ipod", str(dst)],
+             timeout, "Extracting the audio")
+        proc = _run([self.ffprobe, "-v", "error", "-select_streams", "a:0", "-show_entries",
+                     "stream=codec_name:format=duration", "-print_format", "json", str(dst)],
+                    60, "Reading the audio")
+        data = json.loads(proc.stdout or "{}")
+        streams = data.get("streams") or []
+        if not streams:
+            raise MediaError("invalid_media", "The extracted file has no audio stream.")
+        try:
+            duration = float((data.get("format") or {}).get("duration"))
+        except (TypeError, ValueError):
+            duration = None
+        return streams[0].get("codec_name") or "aac", duration
+
     # ---------------------------------------------------------------- processing
     def process(self, src: Path, dst: Path, *, aspect: str, fill_mode: str, watermark: Path | None,
                 watermark_size_pct: float, watermark_opacity: float, watermark_margin_pct: float,
