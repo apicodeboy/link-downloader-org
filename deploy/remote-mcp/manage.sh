@@ -136,6 +136,12 @@ cmd_install() {
     fi
     systemctl disable --now --quiet "$NAME"; die "The service didn't start, so it was switched off. The website is unaffected."
   fi
+  local cimd=true
+  run_admin check-apps || cimd=false
+  if [ "$(envget "$ENVF" MCP_ENABLE_CIMD)" != "$cimd" ]; then
+    sed -i "s/^MCP_ENABLE_CIMD=.*/MCP_ENABLE_CIMD=$cimd/" "$ENVF"
+    systemctl restart "$NAME"; mcp_ok || die "The service didn't come back: journalctl -u $NAME"
+  fi
   ls -1d "$APP"/releases/*/ | sed 's:/$::' | sort -r | tail -n +$((KEEP + 1)) | while read -r old; do
     [ "$old" = "$(readlink -f "$APP/current")" ] || [ "$old" = "$prev" ] || rm -rf -- "${APP:?}/releases/$(basename "$old")"
   done

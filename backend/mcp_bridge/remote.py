@@ -41,8 +41,9 @@ from .tools import FETCH, INSTRUCTIONS, READ, Authorized, Batch, Caller, Id, Wai
 log = logging.getLogger("linkdownloader.mcp")
 
 MAX_BODY = 64 * 1024
-# Browser-based requests may only come from here. Claude's and ChatGPT's servers send no Origin.
-BROWSER_ORIGINS = ["https://claude.ai", "https://claude.com", "https://chatgpt.com"]
+# If a caller names an Origin, it must be one of these. Every request still needs a token.
+BROWSER_ORIGINS = ["https://claude.ai", "https://claude.com", "https://api.anthropic.com", "https://www.anthropic.com",
+                   "https://chatgpt.com"]
 
 
 @dataclass(frozen=True)

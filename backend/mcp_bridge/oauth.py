@@ -50,6 +50,8 @@ PREFIX = "/mcp/oauth"
 CODE_TTL, PENDING_TTL = 120, 600
 ACCESS_TTL, REFRESH_TTL, REFRESH_GRACE = 3600, 30 * 86400, 60
 
+# How Claude on the web, desktop and phone identifies itself.
+CLAUDE_DOCUMENT = "https://claude.ai/oauth/mcp-oauth-client-metadata"
 CIMD_HOSTS = {"claude.ai", "claude.com", "chatgpt.com"}
 CIMD_FRESH, CIMD_STALE, CIMD_MAX_BYTES = 6 * 3600, 7 * 86400, 64 * 1024
 KNOWN_REDIRECTS = [re.compile(p) for p in (
