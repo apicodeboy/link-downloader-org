@@ -52,6 +52,7 @@ class JobKind:
     ANALYZE = "analyze"
     DOWNLOAD = "download"
     PROCESS = "process"
+    AUDIO = "audio"  # audio-only copy of a downloaded video (private MCP bridge)
 
 
 class FileKind:
@@ -59,6 +60,7 @@ class FileKind:
     PROCESSED = "processed"
     THUMBNAIL = "thumbnail"
     WATERMARK = "watermark"
+    AUDIO = "audio"
 
 
 class User(Base):

@@ -11,7 +11,7 @@ WorkingDirectory=/opt/video-downloader/current/backend
 EnvironmentFile=/etc/video-downloader/video-downloader.env
 ExecStart=/opt/video-downloader/current/backend/.venv/bin/uvicorn app.asgi:app \
     --host 127.0.0.1 --port ${VD_API_PORT} --workers 2 \
-    --proxy-headers --forwarded-allow-ips 127.0.0.1 --no-server-header
+    --proxy-headers --forwarded-allow-ips 127.0.0.1 --no-server-header --no-access-log
 Restart=on-failure
 RestartSec=3
 

@@ -26,6 +26,30 @@ jobs:
         working-directory: backend
         run: .venv/bin/python -m pytest -q
 
+  mcp:
+    name: Remote MCP tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+      - name: The pinned packages install exactly as on the server
+        working-directory: backend
+        run: |
+          uv venv --python 3.12 /tmp/pinned
+          uv pip install --require-hashes --python /tmp/pinned/bin/python -r mcp_bridge/requirements.txt
+          /tmp/pinned/bin/python -c "import mcp_bridge.remote, mcp_bridge.server, mcp_bridge.admin"
+      - name: Known vulnerabilities in those packages
+        working-directory: backend
+        run: uvx pip-audit --require-hashes --disable-pip -r mcp_bridge/requirements.txt
+      - name: Sign-in, tools, isolation, quotas and attacks, against the real backend
+        working-directory: backend
+        run: |
+          uv venv --python 3.12 .venv
+          uv pip install --python .venv/bin/python -r requirements-dev.txt -r tests_mcp/requirements.txt
+          .venv/bin/python -m pytest tests_mcp -c tests_mcp/pytest.ini -q
+
   frontend:
     name: Frontend typecheck + build (Node ${{ matrix.node }})
     runs-on: ubuntu-24.04
@@ -53,4 +77,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          shellcheck -S warning scripts/*.sh scripts/ci/*.sh scripts/server/*
+          shellcheck -S warning scripts/*.sh scripts/ci/*.sh scripts/server/* deploy/remote-mcp/*.sh

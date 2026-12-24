@@ -57,7 +57,7 @@ def file_out(mf: MediaFile) -> dict:
         "duration": mf.duration,
         "vcodec": mf.vcodec,
         "acodec": mf.acodec,
-        "has_audio": mf.acodec is not None if mf.kind in ("video", "processed") else None,
+        "has_audio": mf.acodec is not None if mf.kind in ("video", "processed", "audio") else None,
         "available": mf.available,
         "created_at": _dt(mf.created_at),
         "expires_at": _dt(mf.expires_at),

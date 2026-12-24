@@ -1,0 +1,60 @@
+[Unit]
+Description=LinkDownloader remote MCP server (OAuth, loopback only)
+Documentation=https://github.com/apicodeboy/link-downloader-org/blob/main/docs/REMOTE_MCP.md
+After=network-online.target video-downloader-api.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=linkdownloader-mcp
+Group=linkdownloader-mcp
+WorkingDirectory=/opt/linkdownloader-mcp/current
+EnvironmentFile=/etc/linkdownloader-mcp/remote.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/linkdownloader-mcp/current/venv/bin/python -m mcp_bridge.remote
+Restart=always
+RestartSec=3
+TimeoutStopSec=30
+StateDirectory=linkdownloader-mcp-remote
+StateDirectoryMode=0700
+UMask=0077
+
+# It can write only to its own state folder, and can't see other sites' files or processes.
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectProc=invisible
+ProcSubset=pid
+ProtectClock=true
+ProtectHostname=true
+ProtectKernelLogs=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RemoveIPC=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+InaccessiblePaths=-/var/lib/video-downloader -/etc/video-downloader
+# Loopback and the public internet only: no private networks, no cloud metadata address.
+IPAddressDeny=10.0.0.0/8 100.64.0.0/10 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 fc00::/7 fe80::/10
+
+# Be a good neighbour to the other sites on this server.
+MemoryHigh=256M
+MemoryMax=384M
+TasksMax=64
+CPUWeight=50
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

@@ -35,6 +35,11 @@ addresses (SSRF), and content that shouldn't be downloaded at all.
 | Audit logging | Logins (including failures), analyze, download, file download, delete, process, presets, watermarks and publishing actions, with IP and user agent. | `audit.py` |
 | Least privilege on the server | The app runs as `videodl` with no shell and can only write `/var/lib/video-downloader`. Code is root-owned and read-only. The deploy user can only run the deploy and rollback commands. | `deploy/systemd`, `deploy/sudoers` |
 
+## Remote MCP server
+
+The optional MCP server for AI apps has its own accounts, sign-in, quotas and service user. See
+[REMOTE_MCP.md](REMOTE_MCP.md#security).
+
 ## Content policy built into the code
 
 * Private, login-only, age-gated, members-only, paywalled and DRM-protected content is
