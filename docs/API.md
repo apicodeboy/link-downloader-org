@@ -10,8 +10,8 @@ Base path `/api`. All bodies are JSON unless noted. Errors look like this:
 default) it creates a guest identity for a new browser, sets an `HttpOnly` cookie and
 returns a `csrf_token`. In login mode it returns `401` until `POST /api/auth/login`
 succeeds. Every `POST`, `PUT`, `PATCH` and `DELETE` must send `X-CSRF-Token: <token>`.
-Without a session cookie, every endpoint except `/api/health`, `/api/auth/me` and
-`/api/auth/login` returns `401`. Each identity sees only its own jobs and files.
+Without a session cookie, every endpoint except `/api/health`, `/api/site`,
+`/api/auth/me`, `/api/auth/login` and the MCP ones returns `401`. Each identity sees only its own jobs and files.
 
 In development, interactive docs are at `http://127.0.0.1:8010/api/docs`. They are
 disabled in production.
@@ -97,6 +97,15 @@ A completed **download** job's `result` has `media_file_id`, `filename`, `size_b
 | POST | `/api/publishing/jobs/{id}/cancel` | |
 | POST | `/api/publishing/jobs/{id}/submit` | Admin only. Needs approval and `PUBLISHING_SUBMIT_ENABLED=true`. Returns 501 until a verified provider exists. |
 | GET | `/api/publishing/jobs/{id}/package` | ZIP containing the MP4 and `caption.txt`. |
+
+## MCP server (Claude connector)
+
+See [CLAUDE_MCP.md](CLAUDE_MCP.md).
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| POST | `/api/mcp` | MCP over Streamable HTTP: stateless, JSON responses, revision 2026-07-28 and the older `initialize`-based ones. Needs `Authorization: Bearer <token>` or `X-API-Key: <token>` instead of a session and CSRF token. |
+| GET | `/api/mcp/files/{id}/{signed}/{name}` | One file, as an attachment (`HEAD` works too). `name` only gives the link an extension. No session needed: the signature is the permission. 403 if it is forged, expired or revoked. |
 
 ## Health and status
 

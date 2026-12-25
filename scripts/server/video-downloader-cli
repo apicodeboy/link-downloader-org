@@ -2,12 +2,15 @@
 # Run the app's admin commands as the 'videodl' user with the production settings.
 #   sudo video-downloader-cli create-admin <username>
 #   sudo video-downloader-cli reset-password <username>
+#   sudo video-downloader-cli create-mcp-token <username>   (Claude connector, docs/CLAUDE_MCP.md)
+#   sudo video-downloader-cli list-mcp-tokens
+#   sudo video-downloader-cli revoke-mcp-token <id>
 #   sudo video-downloader-cli cleanup
 #   sudo video-downloader-cli check
 set -euo pipefail
 [ "$(id -u)" -eq 0 ] || { echo "run with sudo" >&2; exit 1; }
-[ $# -ge 1 ] || { sed -n '2,6p' "$0"; exit 2; }
-case "$1" in create-admin|reset-password|cleanup|check|init-db) ;; *) echo "unknown command: $1" >&2; exit 2 ;; esac
+[ $# -ge 1 ] || { sed -n '2,9p' "$0"; exit 2; }
+case "$1" in create-admin|reset-password|create-mcp-token|list-mcp-tokens|revoke-mcp-token|cleanup|check|init-db) ;; *) echo "unknown command: $1" >&2; exit 2 ;; esac
 APP=/opt/video-downloader
 mode=--pipe; [ -t 0 ] && mode=--pty
 exec systemd-run --quiet --wait --collect "$mode" --uid=videodl --gid=videodl \

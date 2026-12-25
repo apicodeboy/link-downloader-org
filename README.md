@@ -46,6 +46,8 @@ private instead.
 * **Publish** (owner only). Pick a video, edit the prefilled caption, add hashtags, choose
   your accounts and approve. Then download a ready-to-upload package. Metricool support is prepared but off;
   see [docs/METRICOOL.md](docs/METRICOOL.md).
+* **Claude** (owner only). Connect the site to the Claude app and download videos from a
+  chat on your phone; see [docs/CLAUDE_MCP.md](docs/CLAUDE_MCP.md).
 * **Jobs.** A live monitor with queue length, storage use and tool versions.
 * **Fast repeat requests.** When several visitors ask for the same video, the result is
   shared, so it's instant for them and the server sends fewer requests to the platforms.
@@ -114,7 +116,7 @@ http://127.0.0.1:8010/api/docs.
 ### Run the tests
 
 ```bash
-cd backend && .venv/bin/python -m pytest -q      # 192 tests; no internet needed
+cd backend && .venv/bin/python -m pytest -q      # 227 tests; no internet needed
 cd frontend && npm run typecheck && npm run build
 ```
 

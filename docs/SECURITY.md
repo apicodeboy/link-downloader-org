@@ -19,6 +19,7 @@ addresses (SSRF), and content that shouldn't be downloaded at all.
 | Secure sessions | Random 256-bit token in an `HttpOnly; Secure; SameSite=Strict` cookie. The database stores only its SHA-256. 12 h absolute and 2 h idle expiry. Logout and password reset revoke sessions. | `security/sessions.py` |
 | Brute-force protection | 5 failures lock the account for 15 minutes. Login is rate-limited in the app and in Nginx. Unknown usernames take the same time as known ones. | `routers/auth.py`, Nginx template |
 | CSRF | Every state-changing request needs the `X-CSRF-Token` header matching the session, and the `Origin` must be in `ALLOWED_ORIGINS`. | `deps.py` |
+| Claude connector (MCP) | Off until the owner creates a token on the server. Tokens are random 256-bit values, stored only as SHA-256, accepted only in headers, and tied to an active admin account on every request. Tools call the same functions as the website, so URL checks, ownership, limits and audit logging are the same. Publishing is not exposed. File links are HMAC-signed for one file and last until that file expires (`ADMIN_RETENTION_MINUTES`), so a scheduler such as Metricool can fetch them. Revoking the token or resetting the password ends both. | `routers/mcp.py`, `security/mcp_tokens.py` |
 | Rate limiting | Per-IP fixed windows in Redis: general API, analyze, login. Nginx adds its own limits. | `security/ratelimit.py` |
 | File size, duration, timeouts | `MAX_FILESIZE_MB` is enforced on received bytes. `MAX_DURATION_SECONDS` is checked before download. Hard subprocess timeouts kill the whole process group. | `ytdlp_runner.py`, `ytdlp.py`, `ffmpeg.py` |
 | Disk limits | New jobs are refused when the app quota (`MAX_STORAGE_MB`) is used up or the disk has less than `MIN_FREE_DISK_MB` free. | `media/storage.py` |
@@ -57,4 +58,5 @@ addresses (SSRF), and content that shouldn't be downloaded at all.
 ## Reporting
 
 Check `audit_logs` and `journalctl -u 'video-downloader-*'`. Rotate a password with
-`sudo video-downloader-cli reset-password <name>`, which also signs out every session.
+`sudo video-downloader-cli reset-password <name>`, which also signs out every session and
+revokes the account's MCP tokens.

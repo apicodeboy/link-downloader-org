@@ -21,6 +21,7 @@ PROTECTED = [
     ("get", "/api/publishing/jobs"), ("post", "/api/publishing/jobs"), ("patch", "/api/publishing/jobs/1"),
     ("post", "/api/publishing/jobs/1/approve"), ("post", "/api/publishing/jobs/1/submit"),
     ("post", "/api/publishing/jobs/1/cancel"), ("get", "/api/publishing/jobs/1/package"),
+    ("post", "/api/mcp"),
 ]
 
 
@@ -32,7 +33,8 @@ def test_endpoints_require_login(anon_client, method, path):
 
 
 def test_every_route_is_covered_by_auth_test(app):
-    public = {("get", "/api/health"), ("post", "/api/auth/login"), ("get", "/api/site")}
+    public = {("get", "/api/health"), ("post", "/api/auth/login"), ("get", "/api/site"),
+              ("get", "/api/mcp/files/{file_id}/{signed}/{name}")}  # signed links: see test_mcp.py
     covered = {(m, p.replace("abc", "{file_id}").replace("/1", "/{id}")) for m, p in PROTECTED}
     for path, ops in app.openapi()["paths"].items():
         for method in ops:

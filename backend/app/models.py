@@ -92,6 +92,22 @@ class UserSession(Base):
     user: Mapped[User] = relationship()
 
 
+class McpToken(Base):
+    """Access token for the MCP server (Claude connector). Only its SHA-256 is stored."""
+
+    __tablename__ = "mcp_tokens"
+    __table_args__ = {"sqlite_autoincrement": True}  # signed links name the id: never reuse one
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(100))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(TZDateTime(), default=utcnow)
+    last_used_at: Mapped[datetime | None] = mapped_column(TZDateTime(), nullable=True)
+
+    user: Mapped[User] = relationship()
+
+
 class MediaJob(Base):
     __tablename__ = "media_jobs"
 

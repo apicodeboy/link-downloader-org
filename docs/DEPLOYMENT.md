@@ -209,6 +209,7 @@ shows the log and an AI-generated analysis.
 | Run cleanup now | `sudo video-downloader-cli cleanup` |
 | Check tools | `sudo video-downloader-cli check` |
 | Reset password | `sudo video-downloader-cli reset-password yourname` |
+| Connect Claude | `sudo video-downloader-cli create-mcp-token yourname`; see [CLAUDE_MCP.md](CLAUDE_MCP.md) |
 | Add a worker | `sudo systemctl enable --now video-downloader-worker@3`, and set `VD_WORKERS=3` in the env file |
 | Is the owner worker up? | `systemctl status video-downloader-worker@owner` |
 | Busiest failure reasons | sign in at `/login`, then open **Activity** |

@@ -3,6 +3,9 @@
     python -m app.cli init-db                 create/upgrade database tables (Alembic)
     python -m app.cli create-admin USERNAME   create an administrator (prompts for password)
     python -m app.cli reset-password USERNAME
+    python -m app.cli create-mcp-token USERNAME   access token for the Claude connector
+    python -m app.cli list-mcp-tokens
+    python -m app.cli revoke-mcp-token ID
     python -m app.cli cleanup                 delete expired media now
     python -m app.cli check                   verify FFmpeg, yt-dlp, Redis and database
 """
@@ -66,6 +69,7 @@ def cmd_reset_password(args) -> None:
     from .db import session_scope
     from .models import User
     from .security.passwords import hash_password
+    from .security.mcp_tokens import revoke_tokens_for_user
     from .security.sessions import revoke_all_for_user
 
     with session_scope() as db:
@@ -76,7 +80,48 @@ def cmd_reset_password(args) -> None:
         user.failed_login_count, user.locked_until = 0, None
         db.flush()
         revoke_all_for_user(db, user.id)
-    print(f"Password for {args.username} reset; existing sessions signed out.")
+        revoke_tokens_for_user(db, user.id)
+    print(f"Password for {args.username} reset; existing sessions signed out and MCP tokens revoked.")
+
+
+def cmd_create_mcp_token(args) -> None:
+    from .config import get_settings
+    from .db import session_scope
+    from .models import User
+    from .security.mcp_tokens import create_token
+
+    with session_scope() as db:
+        user = db.scalar(select(User).where(func.lower(User.username) == args.username.lower()))
+        if user is None or user.role != "admin":
+            sys.exit(f"No administrator named {args.username}. Create one with create-admin first.")
+        token, row = create_token(db, user, args.name)
+        token_id = row.id
+    origins = get_settings().origins
+    print(f"Server URL:   {origins[0] if origins else 'https://<your site>'}/api/mcp")
+    print(f"Access token: {token}")
+    print(f"Shown only once. Treat it like a password. To revoke it: revoke-mcp-token {token_id}")
+
+
+def cmd_list_mcp_tokens(_args) -> None:
+    from .db import session_scope
+    from .models import McpToken
+
+    with session_scope() as db:
+        for t in db.scalars(select(McpToken).order_by(McpToken.id)):
+            used = f"{t.last_used_at:%Y-%m-%d %H:%M} UTC" if t.last_used_at else "never"
+            print(f"{t.id:<4} {t.user.username:20} {t.name:20} created {t.created_at:%Y-%m-%d}  last used {used}")
+
+
+def cmd_revoke_mcp_token(args) -> None:
+    from .db import session_scope
+    from .models import McpToken
+
+    with session_scope() as db:
+        token = db.get(McpToken, args.id)
+        if token is None:
+            sys.exit(f"No MCP token with id {args.id}.")
+        db.delete(token)
+    print(f"MCP token {args.id} revoked.")
 
 
 def cmd_cleanup(_args) -> None:
@@ -120,6 +165,14 @@ def main(argv: list[str] | None = None) -> None:
         sp.add_argument("username")
         sp.add_argument("--password-stdin", action="store_true", help="read the password from standard input")
         sp.set_defaults(fn=fn)
+    sp = sub.add_parser("create-mcp-token")
+    sp.add_argument("username")
+    sp.add_argument("--name", default="Claude", help="label shown by list-mcp-tokens")
+    sp.set_defaults(fn=cmd_create_mcp_token)
+    sub.add_parser("list-mcp-tokens").set_defaults(fn=cmd_list_mcp_tokens)
+    sp = sub.add_parser("revoke-mcp-token")
+    sp.add_argument("id", type=int)
+    sp.set_defaults(fn=cmd_revoke_mcp_token)
     sub.add_parser("cleanup").set_defaults(fn=cmd_cleanup)
     sub.add_parser("check").set_defaults(fn=cmd_check)
     args = p.parse_args(argv)
